@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fais ce bruit</title>
+<meta name="description" content="Fais le bruit d'une scène absurde. Tes amis devinent laquelle.">
+<meta property="og:title" content="Fais ce bruit">
+<meta property="og:description" content="Une chèvre qui lit sa facture d'électricité, ça fait quel bruit ?">
+<style>body{margin:0}</style>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Lalezar&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffd21f;--ink:#24103f;--card:#fff;--mon:#f0386b;--mon2:#c81f55;--blue:#1f6bff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#2b1250;--ink:#fff3c9;--card:#43217a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#2b1250;--ink:#fff3c9;--card:#43217a}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:700 18px/1.35 Nunito,system-ui,sans-serif;overflow-x:clip}
+main{min-height:100%;max-width:620px;margin:auto;display:flex;flex-direction:column;padding:10px max(16px,env(safe-area-inset-right,0px)) max(18px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));text-align:center}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px}
+#cnt{font-weight:900}
+h1,h2{font-family:"Lilita One",Lalezar,system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:46px}h2{font-size:31px}
+[lang=ar] h1,[lang=ar] h2{line-height:1.25}
+select,button{font:inherit;border:0;border-radius:18px;min-height:46px;color:var(--ink);background:var(--card);cursor:pointer;padding:9px 16px}
+select{font-size:16px;padding:0 10px}
+button.go{background:var(--blue);color:#fff;font-weight:900;font-size:22px;padding:13px 30px}
+button.rec{background:var(--mon)}
+button:active{transform:scale(.97)}button:disabled{opacity:.55}
+:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+#mon{display:block;width:100%;flex:1 1 230px;min-height:190px;max-height:46vh}
+#box{display:grid;gap:12px;justify-items:center;padding-bottom:4px}
+#box p{margin:0;max-width:32em}
+.secret{background:var(--card);border-radius:26px;padding:22px 20px;width:100%}
+.opts{display:grid;gap:9px;width:100%}.opts button{width:100%;text-align:start;font-size:18px}
+.opts .yes{background:#0f8a4b;color:#fff;opacity:1}.opts .no{background:#b3202f;color:#fff;opacity:1}
+.fx{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}.fx button{padding:8px 2px;font-size:15px;background:var(--ink);color:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+small{font-size:14px}
+</style>
+</head><body>
+<main>
+<header><span id="cnt"></span><select id="lang" aria-label="Language"><option value="en">EN</option><option value="fr">FR</option><option value="ar">الدارجة</option></select></header>
+<noscript><p>Ouvre le jeu dans Safari ou Chrome :<br><a href="https://aazizimojahid-prog.github.io/fais-ce-bruit/">https://aazizimojahid-prog.github.io/fais-ce-bruit/</a></p></noscript>
+<svg id="mon" viewBox="0 0 360 270" aria-hidden="true">
+<ellipse cx="180" cy="262" rx="140" ry="9" fill="#24103f" opacity=".22"/>
+<path d="M92 66Q58 40 66 8Q96 20 122 50ZM268 66Q302 40 294 8Q264 20 238 50Z" fill="#ffb347"/><path d="M294 8Q302 40 268 66L252 58Q286 40 294 8Z" fill="#e8892c"/>
+<path d="M46 262C30 130 82 40 180 40S330 130 314 262Q290 246 268 262Q246 246 224 262Q202 246 180 262Q158 246 136 262Q114 246 92 262Q70 246 46 262Z" fill="var(--mon)"/>
+<path d="M314 262C330 130 290 54 214 43C276 84 292 170 268 262Q290 246 314 262Z" fill="var(--mon2)"/>
+<path d="M88 118Q104 78 142 62" stroke="#ff86a8" stroke-width="10" stroke-linecap="round" fill="none"/>
+<circle cx="138" cy="104" r="27" fill="#fff"/><circle cx="222" cy="104" r="33" fill="#fff"/><g id="pup"><circle cx="142" cy="106" r="11" fill="#24103f"/><circle cx="218" cy="108" r="13" fill="#24103f"/><circle cx="146" cy="101" r="4" fill="#fff"/><circle cx="223" cy="102" r="5" fill="#fff"/></g>
+<clipPath id="mc"><ellipse id="mo2" cx="180" cy="190" rx="62" ry="12"/></clipPath>
+<ellipse id="mo" cx="180" cy="190" rx="62" ry="12" fill="#3d0a2e"/>
+<g clip-path="url(#mc)"><ellipse id="ton" cx="180" cy="246" rx="44" ry="30" fill="#ff7d9d"/><path id="tee" d="M130 128h22v26q-11 8-22 0zM156 128h22v22q-11 8-22 0zM182 128h22v28q-11 8-22 0zM208 128h22v22q-11 8-22 0z" fill="#fff"/></g>
+</svg>
+<div id="box" aria-live="polite"></div>
+</main>
+<script>{
+const $=i=>document.getElementById(i),SEC=4,ROUNDS=6;
+const U={
+en:{t:'Make that noise',sub:'Get a stupid scene in secret. Make the noise. Your friends guess which one it was.',start:'Play',pass:'Pass the phone to the next actor',look:'Everyone else, close your eyes!',see:'Show my secret',only:'Only sounds. No words!',rec:'Record my noise',ing:'Louder!',wait:'Getting the mic…',give:'Turn the phone to your friends',guess:'What was that?!',fx:['Normal','Tiny','Monster','Reverse'],yes:'You got it!',no:'Nope!',next:'Next actor',end:n=>n+' out of '+ROUNDS,rank:['Nobody understands anybody','Strange, but it works','You all share one brain'],concert:'Play the concert',stop:'Stop',again:'Play again',nomic:'No microphone here. Make the noise live instead!',did:'I did it',priv:'Noises stay on this phone and vanish when you close the page.',r:'Round',redo:'Redo',ok:'Let them guess',quiet:'I heard almost nothing. Try louder!'},
+fr:{t:'Fais ce bruit',sub:'Reçois une scène idiote en secret. Fais le bruit. Tes amis devinent laquelle.',start:'Jouer',pass:'Passe le téléphone au prochain acteur',look:'Les autres, fermez les yeux !',see:'Voir mon secret',only:'Que des sons. Pas de mots !',rec:'Enregistrer mon bruit',ing:'Plus fort !',wait:'J’ouvre le micro…',give:'Montre le téléphone à tes amis',guess:'C’était quoi, ça ?!',fx:['Normal','Mini','Monstre','Envers'],yes:'Bien joué !',no:'Raté !',next:'Acteur suivant',end:n=>n+' sur '+ROUNDS,rank:['Personne ne se comprend','Bizarre, mais ça marche','Vous partagez un seul cerveau'],concert:'Lancer le concert',stop:'Stop',again:'Rejouer',nomic:'Pas de micro ici. Fais le bruit en direct !',did:'C’est fait',priv:'Les bruits restent sur ce téléphone et disparaissent quand tu fermes la page.',r:'Tour',redo:'Refaire',ok:'Faire deviner',quiet:'Je n’ai presque rien entendu. Plus fort !'},
+ar:{t:'دير الصوت',sub:'غادي توصلك واحد اللقطة مضحكة فالسر. دير الصوت ديالها، وصحابك يعرفو شنو هي.',start:'يلاه نلعبو',pass:'عطي التليفون للممثل الجاي',look:'لوخرين، سدو عينيكم!',see:'وريني السر ديالي',only:'غير الأصوات. بلا هضرة!',rec:'سجل الصوت',ing:'زيد جهد!',wait:'كنحل الميكرو…',give:'وري التليفون لصحابك',guess:'شنو كان هادشي؟!',fx:['عادي','صغير','وحش','بالمقلوب'],yes:'عرفتوها!',no:'غلط!',next:'الممثل الجاي',end:n=>n+' من '+ROUNDS,rank:['حتى واحد ما فاهم الآخر','غريب، ولكن خدام','عندكم دماغ واحد'],concert:'خدم الحفلة',stop:'حبس',again:'عاود',nomic:'ما كاينش الميكرو هنا. دير الصوت نيشان!',did:'درتها',priv:'الأصوات كيبقاو فهاد التليفون وكيتمسحو ملي تسد الصفحة.',r:'الدورة',redo:'عاود سجل',ok:'خليهم يعرفو',quiet:'ما سمعت والو تقريبا. زيد جهد!'}};
+const C=[
+['A goat reading its electricity bill','Une chèvre qui lit sa facture d’électricité','معزة كتقرا فاتورة الضو'],
+['A baby starting a motorbike','Un bébé qui démarre une moto','دري صغير كيخدم موطور'],
+['A chicken who won the lottery','Une poule qui a gagné au loto','دجاجة ربحات فاللوطو'],
+['A camel stepping on a Lego brick','Un chameau qui marche sur un Lego','جمل عفط على ليغو'],
+['A vampire biting a frozen neck','Un vampire qui mord un cou gelé','مصاص دماء عض عنق مجمد'],
+['A cat singing opera in the shower','Un chat qui chante l’opéra sous la douche','قطة كتغني أوبرا فالدوش'],
+['A mosquito with a deep voice','Un moustique avec une grosse voix','ناموسة صوتها غليظ'],
+['A grandpa falling asleep mid-sneeze','Un papi qui s’endort en éternuant','جدي نعس وهو كيعطس'],
+['A robot eating very hot soup','Un robot qui mange une soupe brûlante','روبو كيشرب حريرة سخونة'],
+['A donkey laughing at its own joke','Un âne qui rit de sa propre blague','حمار كيضحك على النكتة ديالو'],
+['A ghost who is scared of people','Un fantôme qui a peur des gens','شبح كيخاف من الناس'],
+['A washing machine in love','Une machine à laver amoureuse','ماكينة الصابون عاشقة'],
+['A dog on a video call with bad Wi-Fi','Un chien en visio avec un mauvais Wi-Fi','كلب فالفيديو والويفي ضعيف'],
+['A lion at the dentist','Un lion chez le dentiste','سبع عند طبيب السنان'],
+['A pigeon learning to rap','Un pigeon qui apprend le rap','حمامة كتعلم الراب'],
+['A car that refuses to go to work','Une voiture qui refuse d’aller au travail','طوموبيل ما باغاش تمشي للخدمة'],
+['A whale stuck in a lift','Une baleine coincée dans un ascenseur','حوت كبير حاصل فالأسانسور'],
+['A monkey eating a lemon','Un singe qui mange un citron','قرد كياكل حامضة'],
+['A snake with hiccups','Un serpent qui a le hoquet','حنش فيه الفواقة'],
+['A cow doing yoga','Une vache qui fait du yoga','بقرة كدير اليوغا'],
+['A kettle that is really angry','Une bouilloire très en colère','مقراج معصب بزاف'],
+['A duck stuck in traffic','Un canard dans les bouchons','بطة حاصلة فالزحام'],
+['A horse seeing its ex','Un cheval qui croise son ex','عود شاف الإكس ديالو'],
+['A toilet that tells secrets','Des toilettes qui racontent des secrets','طواليط كتعاود الأسرار']];
+let L,S={ph:'home'},ac,src,run=0,takes=[];
+const li=()=>['en','fr','ar'].indexOf(L),load=()=>{try{return localStorage.getItem('noise-lang')}catch{return null}};
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const mouth=v=>{v=Math.min(1,v);const y=12+v*54,x=62-v*10;for(const i of['mo','mo2']){$(i).setAttribute('ry',y);$(i).setAttribute('rx',x)}$('ton').setAttribute('cy',246-(1-v)*18);$('tee').setAttribute('transform',`translate(0 ${54-v*54})`);$('pup').setAttribute('transform',`translate(0 ${-v*8})`)};
+const ctx=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();return ac};
+function hush(){run++;if(src){try{src.stop()}catch{}src=null}mouth(0)}
+function play(d,fx,rate){hush();const id=run,a=ctx(),b=a.createBuffer(1,d.length,rate),q=fx===3?Float32Array.from(d).reverse():d;b.getChannelData(0).set(q);
+ const s=a.createBufferSource(),sp=fx===1?1.7:fx===2?.58:1;s.buffer=b;s.playbackRate.value=sp;s.connect(a.destination);src=s;const t0=a.currentTime;s.start();
+ return new Promise(ok=>{const end=d.length/rate/sp;(function f(){if(run!==id)return ok(false);const t=a.currentTime-t0;if(t>=end){mouth(0);return ok(true)}const k=(t*sp*rate)|0;let m=0;for(let i=k;i<k+900&&i<q.length;i+=6)m=Math.max(m,Math.abs(q[i]));mouth(m*1.2);requestAnimationFrame(f)})()})}
+async function record(){hush();const a=ctx();S.ph='wait';draw();let st;
+ try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}})}catch{S.nomic=true;S.ph='secret';draw();return}
+ S.ph='rec';draw();const chunks=[],i=a.createMediaStreamSource(st),p=a.createScriptProcessor(2048,1,1),z=a.createGain();z.gain.value=0;let n=0;const max=SEC*a.sampleRate;
+ await new Promise(ok=>{const safe=setTimeout(ok,(SEC+2)*1000);p.onaudioprocess=e=>{const c=e.inputBuffer.getChannelData(0);chunks.push(new Float32Array(c));n+=c.length;let m=0;for(const v of c)m=Math.max(m,Math.abs(v));mouth(m*2);const el=$('bar');if(el)el.style.width=Math.min(100,n/max*100)+'%';if(n>=max){clearTimeout(safe);ok()}};i.connect(p);p.connect(z);z.connect(a.destination)});
+ p.onaudioprocess=null;p.disconnect();i.disconnect();st.getTracks().forEach(t=>t.stop());mouth(0);
+ let d=new Float32Array(n),o=0;for(const c of chunks){d.set(c,o);o+=c.length}
+ let pk=0;for(const v of d)pk=Math.max(pk,Math.abs(v));if(pk<.02){S.quiet=true;S.ph='secret';draw();return}
+ const th=pk*.06;let s=0,e=d.length-1;while(s<e&&Math.abs(d[s])<th)s++;while(e>s&&Math.abs(d[e])<th)e--;d=d.slice(Math.max(0,s-2000),Math.min(d.length,e+3000));for(let k=0;k<d.length;k++)d[k]*=.95/pk;
+ S.quiet=false;S.take={d,rate:a.sampleRate,card:S.card};S.ph='check';draw();play(d,0,S.take.rate)}
+function start(){S={ph:'pass',i:0,ok:0,deck:shuf([...C.keys()]),nomic:S.nomic};takes=[];deal()}
+function deal(){S.card=S.deck[S.i];S.opts=shuf([S.card,...shuf(S.deck.filter(x=>x!==S.card)).slice(0,3)]);S.pick=null;S.take=null;S.quiet=false;S.ph='pass';draw()}
+function guess(c){if(S.pick!==null)return;S.pick=c;if(c===S.card)S.ok++;if(S.take)takes.push(S.take);draw()}
+function next(){hush();if(++S.i>=ROUNDS){S.ph='end';draw()}else deal()}
+async function concert(){S.con=true;for(let k=0;k<takes.length;k++){S.now=takes[k].card;draw();if(!await play(takes[k].d,[0,1,2,3][k%4],takes[k].rate)){if(S.stop)break}if(!S.con)break;await new Promise(r=>setTimeout(r,250));if(!S.con)break}S.con=false;S.now=null;if(S.ph==='end')draw()}
+const el=(t,x,o={})=>{const e=document.createElement(t);if(x!=null)e.textContent=x;Object.assign(e,o);return e};
+function draw(){const t=U[L],n=c=>C[c][li()],b=(x,f,c='go',id)=>el('button',x,{onclick:f,className:c,id:id||'b-'+c.split(' ').pop()}),out=[];
+ document.documentElement.lang=L;document.querySelector('main').dir=L==='ar'?'rtl':'ltr';
+ $('cnt').textContent=S.ph==='home'||S.ph==='end'?'':`${t.r} ${S.i+1}/${ROUNDS}`;
+ const p=S.ph;
+ if(p==='home')out.push(el('h1',t.t),el('p',t.sub),b(t.start,start),el('small',t.priv));
+ if(p==='pass')out.push(el('h2',t.pass),el('p',t.look),b(t.see,()=>{S.ph='secret';draw()}));
+ if(p==='secret'||p==='wait'||p==='rec'){const c=el('div',null,{className:'secret'});c.append(el('h2',n(S.card)));out.push(c);
+  if(p==='rec'){const w=el('div');w.style.cssText='width:100%;height:16px;border-radius:9px;background:var(--card);overflow:hidden';const i=el('div',null,{id:'bar'});i.style.cssText='height:100%;width:0;background:var(--blue)';w.append(i);out.push(w,el('h2',t.ing))}
+  else if(p==='wait')out.push(el('p',t.wait));
+  else if(S.nomic)out.push(el('p',t.nomic),b(t.did,()=>{S.ph='guess';draw()}));
+  else out.push(el('p',S.quiet?t.quiet:t.only),b(t.rec,record,'go rec'))}
+ if(p==='check'){const r=el('div',null,{className:'row'});r.append(b(t.redo,record,'alt'),b(t.ok,()=>{hush();S.ph='guess';draw()}));out.push(el('h2',t.give),r)}
+ if(p==='guess'){const done=S.pick!==null;out.push(el('h2',done?(S.pick===S.card?t.yes:t.no):t.guess));
+  if(S.take){const f=el('div',null,{className:'fx'});t.fx.forEach((x,i)=>f.append(b(x,()=>play(S.take.d,i,S.take.rate),'x','fx'+i)));out.push(f)}
+  const o=el('div',null,{className:'opts'});S.opts.forEach((c,i)=>{const e=b(n(c),()=>guess(c),done?(c===S.card?'yes':c===S.pick?'no':''):'','o'+i);e.disabled=done;o.append(e)});out.push(o);if(done)out.push(b(t.next,next))}
+ if(p==='end'){out.push(el('h1',t.end(S.ok)),el('p',S.now!=null?n(S.now):t.rank[S.ok<2?0:S.ok<5?1:2]));const r=el('div',null,{className:'row'});if(takes.length)r.append(S.con?b(t.stop,()=>{S.con=false;hush();draw()},'go rec'):b(t.concert,concert,'go rec'));r.append(b(t.again,()=>{S.con=false;hush();start()}));out.push(r)}
+ $('box').replaceChildren(...out)}
+$('lang').onchange=e=>{L=e.target.value;try{localStorage.setItem('noise-lang',L)}catch{}draw()};
+const nl=(navigator.language||'en').slice(0,2);L=load()||(U[nl]?nl:'en');$('lang').value=L;
+if(!navigator.mediaDevices?.getUserMedia)S.nomic=true;
+mouth(.35);draw();
+}</script>
+</body></html>
