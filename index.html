@@ -34,6 +34,25 @@ button:active{transform:scale(.97)}button:disabled{opacity:.55}
 .fx{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}.fx button{padding:8px 2px;font-size:15px;background:var(--ink);color:var(--bg)}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 small{font-size:14px}
+.step{display:flex;align-items:center;justify-content:center;gap:18px}.step button{width:58px;min-height:58px;font-size:30px;font-weight:900;line-height:1;padding:0;background:var(--ink);color:var(--bg)}.step output{font:400 46px/1 "Lilita One",system-ui,sans-serif;min-width:62px}
+.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:100%}
+.names input{font:inherit;width:100%;min-height:50px;border:0;border-radius:16px;padding:8px 14px;background:var(--card);color:var(--ink);text-align:start}
+.names input::placeholder{color:var(--ink);opacity:.6}
+.names button{width:100%;overflow-wrap:anywhere}
+.score{list-style:none;margin:0;padding:0;width:100%;display:grid;gap:8px}.score li{display:flex;justify-content:space-between;gap:12px;background:var(--card);border-radius:16px;padding:10px 18px;text-align:start}.score span{overflow-wrap:anywhere}.score .top{background:var(--ink);color:var(--bg);font-size:22px;font-weight:900}
+#crown{display:none}.win #crown{display:block;transform-box:fill-box;transform-origin:50% 100%;animation:drop .7s cubic-bezier(.3,1.6,.5,1) both}
+.win #mon{animation:dance .55s ease-in-out infinite alternate;transform-origin:50% 100%}.drum #mon{animation:shake .09s linear infinite alternate}
+.win h1{animation:pop .6s cubic-bezier(.3,1.7,.5,1) both;overflow-wrap:anywhere}
+#toast{position:fixed;z-index:6;top:max(10px,env(safe-area-inset-top,0px));left:12px;right:12px;margin:auto;max-width:440px;display:flex;align-items:center;gap:14px;background:var(--ink);color:var(--bg);border-radius:24px;padding:13px 18px;box-shadow:0 8px 24px #0005;pointer-events:none;visibility:hidden;transform:translateY(-160%);transition:transform .45s cubic-bezier(.3,1.5,.5,1),visibility 0s .45s}
+#toast.on{visibility:visible;transform:none;transition:transform .45s cubic-bezier(.3,1.5,.5,1)}#toast>span{font-size:36px;line-height:1}#toast b{display:block;font-size:22px;line-height:1.15;font-weight:900;overflow-wrap:anywhere}#toast small{display:block}
+#conf{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:5}#conf i{position:absolute;top:-40px;font-style:normal;animation:fall linear both}
+@keyframes drop{from{transform:translateY(-120px) rotate(-40deg);opacity:0}}
+@keyframes dance{from{transform:rotate(-5deg) scale(1,.95)}to{transform:rotate(5deg) scale(.97,1.03)}}
+@keyframes shake{from{transform:translateX(-3px)}to{transform:translateX(3px)}}
+@keyframes pop{from{transform:scale(.2);opacity:0}}
+@keyframes fall{to{transform:translate(var(--dx),calc(100vh + 90px)) rotate(var(--r))}}
+@media(prefers-reduced-motion:reduce){.win #mon,.drum #mon,.win #crown,.win h1{animation:none}#conf{display:none}}
+main.many #mon{flex:0 0 130px;min-height:130px}
 </style>
 </head><body>
 <main>
@@ -46,18 +65,19 @@ small{font-size:14px}
 <path d="M314 262C330 130 290 54 214 43C276 84 292 170 268 262Q290 246 314 262Z" fill="var(--mon2)"/>
 <path d="M88 118Q104 78 142 62" stroke="#ff86a8" stroke-width="10" stroke-linecap="round" fill="none"/>
 <circle cx="138" cy="104" r="27" fill="#fff"/><circle cx="222" cy="104" r="33" fill="#fff"/><g id="pup"><circle cx="142" cy="106" r="11" fill="#24103f"/><circle cx="218" cy="108" r="13" fill="#24103f"/><circle cx="146" cy="101" r="4" fill="#fff"/><circle cx="223" cy="102" r="5" fill="#fff"/></g>
+<path id="crown" d="M138 50L130 12L157 30L180 4L203 30L230 12L222 50Q180 40 138 50Z" fill="#ff9d1f" stroke="#24103f" stroke-width="5" stroke-linejoin="round"/>
 <clipPath id="mc"><ellipse id="mo2" cx="180" cy="190" rx="62" ry="12"/></clipPath>
 <ellipse id="mo" cx="180" cy="190" rx="62" ry="12" fill="#3d0a2e"/>
 <g clip-path="url(#mc)"><ellipse id="ton" cx="180" cy="246" rx="44" ry="30" fill="#ff7d9d"/><path id="tee" d="M130 128h22v26q-11 8-22 0zM156 128h22v22q-11 8-22 0zM182 128h22v28q-11 8-22 0zM208 128h22v22q-11 8-22 0z" fill="#fff"/></g>
 </svg>
-<div id="box" aria-live="polite"></div>
+<div id="box" aria-live="polite"></div><div id="toast" role="status"></div><div id="conf" aria-hidden="true"></div>
 </main>
 <script>{
-const $=i=>document.getElementById(i),SEC=4,ROUNDS=6;
+const $=i=>document.getElementById(i),SEC=4,MIN=2,MAX=12;
 const U={
-en:{t:'Make that noise',sub:'Get a stupid scene in secret. Make the noise. Your friends guess which one it was.',start:'Play',pass:'Pass the phone to the next actor',look:'Everyone else, close your eyes!',see:'Show my secret',only:'Only sounds. No words!',rec:'Record my noise',ing:'Louder!',wait:'Getting the mic…',give:'Turn the phone to your friends',guess:'What was that?!',fx:['Normal','Tiny','Monster','Reverse'],yes:'You got it!',no:'Nope!',next:'Next actor',end:n=>n+' out of '+ROUNDS,rank:['Nobody understands anybody','Strange, but it works','You all share one brain'],concert:'Play the concert',stop:'Stop',again:'Play again',nomic:'No microphone here. Make the noise live instead!',did:'I did it',priv:'Noises stay on this phone and vanish when you close the page.',r:'Round',redo:'Redo',ok:'Let them guess',quiet:'I heard almost nothing. Try louder!'},
-fr:{t:'Fais ce bruit',sub:'Reçois une scène idiote en secret. Fais le bruit. Tes amis devinent laquelle.',start:'Jouer',pass:'Passe le téléphone au prochain acteur',look:'Les autres, fermez les yeux !',see:'Voir mon secret',only:'Que des sons. Pas de mots !',rec:'Enregistrer mon bruit',ing:'Plus fort !',wait:'J’ouvre le micro…',give:'Montre le téléphone à tes amis',guess:'C’était quoi, ça ?!',fx:['Normal','Mini','Monstre','Envers'],yes:'Bien joué !',no:'Raté !',next:'Acteur suivant',end:n=>n+' sur '+ROUNDS,rank:['Personne ne se comprend','Bizarre, mais ça marche','Vous partagez un seul cerveau'],concert:'Lancer le concert',stop:'Stop',again:'Rejouer',nomic:'Pas de micro ici. Fais le bruit en direct !',did:'C’est fait',priv:'Les bruits restent sur ce téléphone et disparaissent quand tu fermes la page.',r:'Tour',redo:'Refaire',ok:'Faire deviner',quiet:'Je n’ai presque rien entendu. Plus fort !'},
-ar:{t:'دير الصوت',sub:'غادي توصلك واحد اللقطة مضحكة فالسر. دير الصوت ديالها، وصحابك يعرفو شنو هي.',start:'يلاه نلعبو',pass:'عطي التليفون للممثل الجاي',look:'لوخرين، سدو عينيكم!',see:'وريني السر ديالي',only:'غير الأصوات. بلا هضرة!',rec:'سجل الصوت',ing:'زيد جهد!',wait:'كنحل الميكرو…',give:'وري التليفون لصحابك',guess:'شنو كان هادشي؟!',fx:['عادي','صغير','وحش','بالمقلوب'],yes:'عرفتوها!',no:'غلط!',next:'الممثل الجاي',end:n=>n+' من '+ROUNDS,rank:['حتى واحد ما فاهم الآخر','غريب، ولكن خدام','عندكم دماغ واحد'],concert:'خدم الحفلة',stop:'حبس',again:'عاود',nomic:'ما كاينش الميكرو هنا. دير الصوت نيشان!',did:'درتها',priv:'الأصوات كيبقاو فهاد التليفون وكيتمسحو ملي تسد الصفحة.',r:'الدورة',redo:'عاود سجل',ok:'خليهم يعرفو',quiet:'ما سمعت والو تقريبا. زيد جهد!'}};
+en:{t:'Make that noise',sub:'Get a stupid scene in secret. Make the noise. Your friends guess which one it was.',start:'Play',pass:n=>'Pass the phone to '+n,many:'How many players?',names:'Write your names',pl:'Player',less:'Fewer players',more:'More players',go:'Let’s go',who:'Who guessed it?',nobody:'Everyone together',pts:n=>n+(n===1?' point':' points'),rule:'Right guess: 1 point for the actor, 1 for whoever found it.',scores:'See the scores',edit:'Change players',turn:n=>'Your turn, '+n+'!',lead:(n,p)=>'👑 '+n+' leads with '+p,dbl:'Last lap: double points!',drum:'And the winner is…',win:n=>n+' wins!',tie:'It’s a tie!',zero:'Nobody wins!',boo:'Zero points. The goat is very disappointed.',and:' & ',titles:['World legend of weird noises','The neighbours want to move out','Officially the strangest person in the room','The goat applauds with all four hooves'],look:'Everyone else, close your eyes!',see:'Show my secret',only:'Only sounds. No words!',rec:'Record my noise',ing:'Louder!',wait:'Getting the mic…',give:'Turn the phone to your friends',guess:'What was that?!',fx:['Normal','Tiny','Monster','Reverse'],yes:'You got it!',no:'Nope!',next:'Next actor',end:(n,m)=>n+' out of '+m,rank:['Nobody understands anybody','Strange, but it works','You all share one brain'],concert:'Play the concert',stop:'Stop',again:'Play again',nomic:'No microphone here. Make the noise live instead!',did:'I did it',priv:'Noises stay on this phone and vanish when you close the page.',r:'Round',redo:'Redo',ok:'Let them guess',quiet:'I heard almost nothing. Try louder!'},
+fr:{t:'Fais ce bruit',sub:'Reçois une scène idiote en secret. Fais le bruit. Tes amis devinent laquelle.',start:'Jouer',pass:n=>'Passe le téléphone à '+n,many:'Combien de joueurs ?',names:'Écrivez vos noms',pl:'Joueur',less:'Moins de joueurs',more:'Plus de joueurs',go:'C’est parti',who:'Qui a trouvé ?',nobody:'Tous ensemble',pts:n=>n+(n<2?' point':' points'),rule:'Bruit deviné : 1 point pour l’acteur, 1 pour celui qui trouve.',scores:'Voir les scores',edit:'Changer les joueurs',turn:n=>'À toi, '+n+' !',lead:(n,p)=>'👑 '+n+' mène avec '+p,dbl:'Dernier tour : points doublés !',drum:'Et la victoire va à…',win:n=>n+' gagne !',tie:'Égalité !',zero:'Personne ne gagne !',boo:'Zéro point. La chèvre est très déçue.',and:' et ',titles:['Légende mondiale du bruit bizarre','Les voisins veulent déménager','Officiellement la personne la plus étrange de la pièce','La chèvre applaudit des quatre sabots'],look:'Les autres, fermez les yeux !',see:'Voir mon secret',only:'Que des sons. Pas de mots !',rec:'Enregistrer mon bruit',ing:'Plus fort !',wait:'J’ouvre le micro…',give:'Montre le téléphone à tes amis',guess:'C’était quoi, ça ?!',fx:['Normal','Mini','Monstre','Envers'],yes:'Bien joué !',no:'Raté !',next:'Acteur suivant',end:(n,m)=>n+' sur '+m,rank:['Personne ne se comprend','Bizarre, mais ça marche','Vous partagez un seul cerveau'],concert:'Lancer le concert',stop:'Stop',again:'Rejouer',nomic:'Pas de micro ici. Fais le bruit en direct !',did:'C’est fait',priv:'Les bruits restent sur ce téléphone et disparaissent quand tu fermes la page.',r:'Tour',redo:'Refaire',ok:'Faire deviner',quiet:'Je n’ai presque rien entendu. Plus fort !'},
+ar:{t:'دير الصوت',sub:'غادي توصلك واحد اللقطة مضحكة فالسر. دير الصوت ديالها، وصحابك يعرفو شنو هي.',start:'يلاه نلعبو',pass:n=>'عطي التليفون ل '+n,many:'شحال من لاعب؟',names:'كتبو سمياتكم',pl:'لاعب',less:'نقص لاعب',more:'زيد لاعب',go:'يلاه',who:'شكون عرفها؟',nobody:'كاملين',pts:n=>'النقط: '+n,rule:'إلا تعرف الصوت: نقطة للممثل ونقطة للي عرفها.',scores:'شوف النقط',edit:'بدل اللاعبين',turn:n=>'نوبتك، '+n+'!',lead:(n,p)=>'👑 '+n+' هو الأول. '+p,dbl:'آخر دورة: النقط مضوبلة!',drum:'والرابح هو…',win:n=>'الرابح: '+n,tie:'تعادل!',zero:'حتى واحد ما ربح!',boo:'زيرو نقطة. المعزة زعلانة بزاف.',and:' و ',titles:['أسطورة عالمية ديال الأصوات الغريبة','الجيران بغاو يرحلو','رسميا أغرب واحد فالبيت','المعزة كتصفق برجليها بربعة'],look:'لوخرين، سدو عينيكم!',see:'وريني السر ديالي',only:'غير الأصوات. بلا هضرة!',rec:'سجل الصوت',ing:'زيد جهد!',wait:'كنحل الميكرو…',give:'وري التليفون لصحابك',guess:'شنو كان هادشي؟!',fx:['عادي','صغير','وحش','بالمقلوب'],yes:'عرفتوها!',no:'غلط!',next:'الممثل الجاي',end:(n,m)=>n+' من '+m,rank:['حتى واحد ما فاهم الآخر','غريب، ولكن خدام','عندكم دماغ واحد'],concert:'خدم الحفلة',stop:'حبس',again:'عاود',nomic:'ما كاينش الميكرو هنا. دير الصوت نيشان!',did:'درتها',priv:'الأصوات كيبقاو فهاد التليفون وكيتمسحو ملي تسد الصفحة.',r:'الدورة',redo:'عاود سجل',ok:'خليهم يعرفو',quiet:'ما سمعت والو تقريبا. زيد جهد!'}};
 const C=[
 ['A goat reading its electricity bill','Une chèvre qui lit sa facture d’électricité','معزة كتقرا فاتورة الضو'],
 ['A baby starting a motorbike','Un bébé qui démarre une moto','دري صغير كيخدم موطور'],
@@ -83,8 +103,14 @@ const C=[
 ['A duck stuck in traffic','Un canard dans les bouchons','بطة حاصلة فالزحام'],
 ['A horse seeing its ex','Un cheval qui croise son ex','عود شاف الإكس ديالو'],
 ['A toilet that tells secrets','Des toilettes qui racontent des secrets','طواليط كتعاود الأسرار']];
-let L,S={ph:'home'},ac,src,run=0,takes=[];
+let L,S={ph:'home'},shown,N=4,names=[],ac,src,run=0,takes=[];
 const li=()=>['en','fr','ar'].indexOf(L),load=()=>{try{return localStorage.getItem('noise-lang')}catch{return null}};
+try{const s=JSON.parse(localStorage.getItem('noise-players'));if(s&&s.n>=MIN&&s.n<=MAX&&Array.isArray(s.names)){N=s.n|0;names=s.names.map(x=>String(x??'').slice(0,14))}}catch{}
+const keep=()=>{try{localStorage.setItem('noise-players',JSON.stringify({n:N,names:Array.from({length:MAX},(_,i)=>names[i]||'')}))}catch{}};
+const who=i=>(names[i]||'').trim()||U[L].pl+' '+(i+1),actor=()=>S.i%N;
+// Everyone acts the same number of times: 3 laps for 2 players, 2 laps for 3-5, 1 lap from 6
+const worth=()=>laps()>1&&S.i>=S.rounds-N?2:1;
+const laps=()=>N<3?3:N<6?2:1;
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const mouth=v=>{v=Math.min(1,v);const y=12+v*54,x=62-v*10;for(const i of['mo','mo2']){$(i).setAttribute('ry',y);$(i).setAttribute('rx',x)}$('ton').setAttribute('cy',246-(1-v)*18);$('tee').setAttribute('transform',`translate(0 ${54-v*54})`);$('pup').setAttribute('transform',`translate(0 ${-v*8})`)};
 const ctx=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();return ac};
@@ -101,18 +127,39 @@ async function record(){hush();const a=ctx();S.ph='wait';draw();let st;
  let pk=0;for(const v of d)pk=Math.max(pk,Math.abs(v));if(pk<.02){S.quiet=true;S.ph='secret';draw();return}
  const th=pk*.06;let s=0,e=d.length-1;while(s<e&&Math.abs(d[s])<th)s++;while(e>s&&Math.abs(d[e])<th)e--;d=d.slice(Math.max(0,s-2000),Math.min(d.length,e+3000));for(let k=0;k<d.length;k++)d[k]*=.95/pk;
  S.quiet=false;S.take={d,rate:a.sampleRate,card:S.card};S.ph='check';draw();play(d,0,S.take.rate)}
-function start(){S={ph:'pass',i:0,ok:0,deck:shuf([...C.keys()]),nomic:S.nomic};takes=[];deal()}
+function setup(){S={ph:'setup',nomic:S.nomic};draw()}
+function start(){untoast();keep();S={ph:'pass',i:0,ok:0,rounds:N*laps(),pts:Array(N).fill(0),deck:shuf([...C.keys()]),nomic:S.nomic};takes=[];deal();toast()}
 function deal(){S.card=S.deck[S.i];S.opts=shuf([S.card,...shuf(S.deck.filter(x=>x!==S.card)).slice(0,3)]);S.pick=null;S.take=null;S.quiet=false;S.ph='pass';draw()}
-function guess(c){if(S.pick!==null)return;S.pick=c;if(c===S.card)S.ok++;if(S.take)takes.push(S.take);draw()}
-function next(){hush();if(++S.i>=ROUNDS){S.ph='end';draw()}else deal()}
+function guess(c){if(S.pick!==null)return;S.pick=c;if(c===S.card){S.ok++;S.pts[actor()]+=worth();if(N===2)S.pts[1-actor()]+=worth();else S.ask=true}if(S.take)takes.push(S.take);draw()}
+function found(i){if(!S.ask)return;S.ask=false;if(i>=0)S.pts[i]+=worth();S.by=i;draw()}
+function next(){hush();S.by=null;if(++S.i>=S.rounds)finale();else{deal();toast()}}
+// Silly kazoo voice sung by the monster: [frequency, seconds, glide]
+function sing(notes){const R=22050,o=[];let ph=0;for(const[f,d,g=1]of notes){const n=d*R|0;for(let i=0;i<n;i++){const x=i/n;ph+=f*g**x*(1+.025*Math.sin(i/R*42))/R;const s=ph%1,e=Math.min(1,x*14)*Math.min(1,(1-x)*7);o.push(f?((s*2-1)*.45+Math.sin(ph*4*Math.PI)*.35)*e*.5:0)}}return Float32Array.from(o)}
+function roll(){const R=22050,n=2.1*R|0,o=new Float32Array(n);for(let i=0;i<n;i++){const k=i%1150;o[i]=(Math.random()*2-1)*Math.exp(-k/260)*(.12+.5*i/n)}return o}
+function party(){const c=$('conf'),e=['🎉','⭐','🐐','🐔','🥳','🎊','🐫','💩'],q=['#f0386b','#1f6bff','#0f8a4b','#fff','#ff8a00'];c.replaceChildren(...Array.from({length:70},(_,k)=>{const i=el('i',k%4?'':e[Math.random()*e.length|0]),s=10+Math.random()*10;i.style.cssText=`left:${Math.random()*100}%;--dx:${Math.random()*120-60}px;--r:${Math.random()*1400-700}deg;animation-duration:${2.4+Math.random()*2.6}s;animation-delay:${Math.random()*1.8}s;`+(k%4?`width:${s}px;height:${s*.6}px;background:${q[k%5]}`:'font-size:30px');return i}))}
+let tt;function untoast(){clearTimeout(tt);$('toast').className=''}
+function toast(){const t=U[L],m=Math.max(...S.pts),w=S.pts.filter(v=>v===m),x=el('div'),s=worth()>1&&S.i===S.rounds-N?t.dbl:m&&w.length===1?t.lead(who(S.pts.indexOf(m)),t.pts(m)):'';
+ x.append(el('b',t.turn(who(actor()))));if(s)x.append(el('small',s));$('toast').dir=L==='ar'?'rtl':'ltr';$('toast').replaceChildren(el('span',['🐐','🐔','🐫','🦆','🐒','🐍'][actor()%6]),x);$('toast').className='on';clearTimeout(tt);tt=setTimeout(untoast,3500);
+ try{navigator.vibrate?.(90)}catch{}play(sing([[523,.09],[0,.03],[784,.2,1.15]]),0,22050)}
+function finale(){const me=S;S.best=Math.max(...S.pts);S.title=Math.random()*4|0;S.ph='drum';draw();play(roll(),0,22050);
+ setTimeout(()=>{if(S!==me||S.ph!=='drum')return;S.ph='end';draw();
+  if(S.best){party();play(sing([[392,.13],[0,.03],[392,.13],[0,.03],[392,.13],[0,.03],[523,.42],[415,.38],[466,.38],[523,.2],[0,.05],[466,.13],[523,.9,1.5],[0,.1],[180,.35,.5]]),0,22050)}
+  else play(sing([[311,.4,.97],[293,.4,.97],[277,.4,.97],[261,1.3,.6]]),0,22050)},2200)}
 async function concert(){S.con=true;for(let k=0;k<takes.length;k++){S.now=takes[k].card;draw();if(!await play(takes[k].d,[0,1,2,3][k%4],takes[k].rate)){if(S.stop)break}if(!S.con)break;await new Promise(r=>setTimeout(r,250));if(!S.con)break}S.con=false;S.now=null;if(S.ph==='end')draw()}
 const el=(t,x,o={})=>{const e=document.createElement(t);if(x!=null)e.textContent=x;Object.assign(e,o);return e};
 function draw(){const t=U[L],n=c=>C[c][li()],b=(x,f,c='go',id)=>el('button',x,{onclick:f,className:c,id:id||'b-'+c.split(' ').pop()}),out=[];
  document.documentElement.lang=L;document.querySelector('main').dir=L==='ar'?'rtl':'ltr';
- $('cnt').textContent=S.ph==='home'||S.ph==='end'?'':`${t.r} ${S.i+1}/${ROUNDS}`;
+ $('cnt').textContent=S.i==null||S.ph==='end'||S.ph==='drum'?'':`${t.r} ${S.i+1}/${S.rounds} · ${who(actor())}${worth()>1?' · ×2':''}`;
  const p=S.ph;
- if(p==='home')out.push(el('h1',t.t),el('p',t.sub),b(t.start,start),el('small',t.priv));
- if(p==='pass')out.push(el('h2',t.pass),el('p',t.look),b(t.see,()=>{S.ph='secret';draw()}));
+ if(p==='home')out.push(el('h1',t.t),el('p',t.sub),b(t.start,setup),el('small',t.priv));
+ if(p==='setup'){const s=el('div',null,{className:'step'}),g=el('div',null,{className:'names'}),
+   chg=(d,id)=>{N=Math.max(MIN,Math.min(MAX,N+d));keep();draw();const e=$(id);(e.disabled?$(id==='less'?'more':'less'):e).focus()},
+   m=b('−',()=>chg(-1,'less'),'','less'),q=b('+',()=>chg(1,'more'),'','more');
+  m.disabled=N<=MIN;q.disabled=N>=MAX;m.setAttribute('aria-label',t.less);q.setAttribute('aria-label',t.more);s.dir='ltr';s.append(m,el('output',N),q);
+  for(let i=0;i<N;i++){const e=el('input',null,{type:'text',value:names[i]||'',placeholder:t.pl+' '+(i+1),maxLength:14,dir:'auto',autocomplete:'off',id:'n'+i,enterKeyHint:i<N-1?'next':'done'});
+   e.setAttribute('aria-label',t.pl+' '+(i+1));e.oninput=()=>{names[i]=e.value;keep()};e.onkeydown=k=>{if(k.key==='Enter'&&!k.isComposing){k.preventDefault();const x=$('n'+(i+1));x?x.focus():e.blur()}};g.append(e)}
+  out.push(el('h2',t.many),s,el('p',t.names),g,b(t.go,start),el('small',t.rule))}
+ if(p==='pass')out.push(el('h2',t.pass(who(actor()))),el('p',t.look),b(t.see,()=>{untoast();hush();S.ph='secret';draw()}));
  if(p==='secret'||p==='wait'||p==='rec'){const c=el('div',null,{className:'secret'});c.append(el('h2',n(S.card)));out.push(c);
   if(p==='rec'){const w=el('div');w.style.cssText='width:100%;height:16px;border-radius:9px;background:var(--card);overflow:hidden';const i=el('div',null,{id:'bar'});i.style.cssText='height:100%;width:0;background:var(--blue)';w.append(i);out.push(w,el('h2',t.ing))}
   else if(p==='wait')out.push(el('p',t.wait));
@@ -121,9 +168,17 @@ function draw(){const t=U[L],n=c=>C[c][li()],b=(x,f,c='go',id)=>el('button',x,{o
  if(p==='check'){const r=el('div',null,{className:'row'});r.append(b(t.redo,record,'alt'),b(t.ok,()=>{hush();S.ph='guess';draw()}));out.push(el('h2',t.give),r)}
  if(p==='guess'){const done=S.pick!==null;out.push(el('h2',done?(S.pick===S.card?t.yes:t.no):t.guess));
   if(S.take){const f=el('div',null,{className:'fx'});t.fx.forEach((x,i)=>f.append(b(x,()=>play(S.take.d,i,S.take.rate),'x','fx'+i)));out.push(f)}
-  const o=el('div',null,{className:'opts'});S.opts.forEach((c,i)=>{const e=b(n(c),()=>guess(c),done?(c===S.card?'yes':c===S.pick?'no':''):'','o'+i);e.disabled=done;o.append(e)});out.push(o);if(done)out.push(b(t.next,next))}
- if(p==='end'){out.push(el('h1',t.end(S.ok)),el('p',S.now!=null?n(S.now):t.rank[S.ok<2?0:S.ok<5?1:2]));const r=el('div',null,{className:'row'});if(takes.length)r.append(S.con?b(t.stop,()=>{S.con=false;hush();draw()},'go rec'):b(t.concert,concert,'go rec'));r.append(b(t.again,()=>{S.con=false;hush();start()}));out.push(r)}
- $('box').replaceChildren(...out)}
+  const o=el('div',null,{className:'opts'});S.opts.forEach((c,i)=>{const e=b(n(c),()=>guess(c),done?(c===S.card?'yes':c===S.pick?'no':''):'','o'+i);e.disabled=done;o.append(e)});out.push(o);
+  if(S.ask){const g=el('div',null,{className:'names'});for(let i=0;i<N;i++)if(i!==actor())g.append(b(who(i),()=>found(i),'','w'+i));out.push(el('h2',t.who),g,b(t.nobody,()=>found(-1),'','w-all'))}
+  else if(done){if(S.pick===S.card)out.push(el('p',[actor(),...(N===2?[1-actor()]:S.by>=0?[S.by]:[])].map(i=>who(i)+' +'+worth()).join(' · ')));out.push(b(S.i+1<S.rounds?t.next:t.scores,next))}}
+ if(p==='drum')out.push(el('h1',t.drum));
+ if(p==='end'){const wi=S.pts.map((v,i)=>i).filter(i=>S.pts[i]===S.best);
+  if(!S.best)out.push(el('h1',t.zero),el('p',S.now!=null?n(S.now):t.boo));
+  else{out.push(el('h1',wi.length>1?t.tie:t.win(who(wi[0]))));if(wi.length>1)out.push(el('h2',wi.slice(0,-1).map(who).join(', ')+t.and+who(wi.at(-1))));out.push(el('p',S.now!=null?n(S.now):t.titles[S.title]))}
+  out.push(el('small',t.end(S.ok,S.rounds)+' · '+t.rank[S.ok/S.rounds<.3?0:S.ok/S.rounds<.8?1:2]));
+  const l=el('ol',null,{className:'score'}),best=S.best,low=Math.min(...S.pts);S.pts.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).forEach(([v,i])=>{let k;const e=el('li',null,{className:v===best&&v>0?'top':''});e.append(el('span',(v&&(k=S.pts.filter(x=>x>v).length)<3?['🥇','🥈','🥉'][k]:v===low&&low<best?'🥔':'🎈')+' '+who(i)),el('span',t.pts(v)));l.append(e)});out.push(l);const r=el('div',null,{className:'row'});if(takes.length)r.append(S.con?b(t.stop,()=>{S.con=false;hush();draw()},'go rec'):b(t.concert,concert,'go rec'));r.append(b(t.again,()=>{S.con=false;hush();start()}),b(t.edit,()=>{S.con=false;hush();setup()},'alt'));out.push(r)}
+ document.querySelector('main').className=p==='setup'||p==='guess'?'many':p==='drum'?'drum':p==='end'&&S.best?'win':'';if(p!=='end')$('conf').replaceChildren();
+ $('box').replaceChildren(...out);if(shown!==p){shown=p;scrollTo(0,0)}else if(S.ask||(p==='guess'&&S.pick!==null))$('box').lastChild.scrollIntoView({block:'nearest'})}
 $('lang').onchange=e=>{L=e.target.value;try{localStorage.setItem('noise-lang',L)}catch{}draw()};
 const nl=(navigator.language||'en').slice(0,2);L=load()||(U[nl]?nl:'en');$('lang').value=L;
 if(!navigator.mediaDevices?.getUserMedia)S.nomic=true;
